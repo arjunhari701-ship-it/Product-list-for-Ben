@@ -1,0 +1,245 @@
+
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .wrap { padding: 1rem 0; font-size: 14px; color: var(--color-text-primary); }
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .header h2 { font-size: 16px; font-weight: 500; margin: 0; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 500; }
+  .b-screen { background: var(--color-background-info); color: var(--color-text-info); }
+  .b-emb    { background: var(--color-background-success); color: var(--color-text-success); }
+  .b-both   { background: var(--color-background-warning); color: var(--color-text-warning); }
+  .b-nologo { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .item { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); margin-bottom: 10px; overflow: hidden; }
+  .item-head { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; cursor: pointer; }
+  .item-head:hover { background: var(--color-background-secondary); }
+  .li-num { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); min-width: 22px; padding-top: 2px; }
+  .li-main { flex: 1; }
+  .li-name { font-weight: 500; font-size: 14px; line-height: 1.4; }
+  .li-meta { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .li-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .qty-pill { font-size: 12px; color: var(--color-text-secondary); white-space: nowrap; }
+  .chevron { font-size: 12px; color: var(--color-text-tertiary); transition: transform 0.2s; }
+  .chevron.open { transform: rotate(180deg); }
+  .item-body { display: none; padding: 0 14px 14px 14px; border-top: 0.5px solid var(--color-border-tertiary); }
+  .item-body.open { display: block; }
+  .row { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .col { flex: 1; min-width: 180px; }
+  .col-label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 5px; }
+  .col-val { font-size: 13px; color: var(--color-text-primary); line-height: 1.5; }
+  .sizes-grid { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .size-chip { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 6px; padding: 3px 8px; font-size: 12px; }
+  .logo-box { background: var(--color-background-secondary); border-radius: 8px; padding: 10px 12px; margin-top: 10px; font-size: 13px; line-height: 1.6; }
+  .logo-box strong { font-weight: 500; }
+  .match-tag { font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: 500; }
+  .m-high { background: #EAF3DE; color: #3B6D11; }
+  .m-med  { background: #FAEEDA; color: #854F0B; }
+  .m-low  { background: #FAECE7; color: #993C1D; }
+  .divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 10px 0; }
+  .note { font-size: 12px; color: var(--color-text-secondary); font-style: italic; margin-top: 4px; }
+  @media (prefers-color-scheme: dark) {
+    .m-high { background: #27500A; color: #C0DD97; }
+    .m-med  { background: #633806; color: #FAC775; }
+    .m-low  { background: #712B13; color: #F5C4B3; }
+  }
+</style>
+<div class="wrap">
+  <div class="header">
+    <h2>Cadre Ensemble — quote reference</h2>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <span class="badge b-screen">Screen print</span>
+      <span class="badge b-emb">Embroidery</span>
+      <span class="badge b-both">Both</span>
+      <span class="badge b-nologo">No logo</span>
+    </div>
+  </div>
+
+  <div id="items"></div>
+</div>
+
+<script>
+const items = [
+  {
+    li: "LI 1", name: "Short sleeve T-shirt (Jumpmaster)", color: "Coyote brown",
+    qty: 110, sizes: ["10 S","20 M","50 L","30 XL"],
+    match: { label: "ST350 — Sport-Tek PosiCharge Competitor Tee", conf: "med",
+             note: "Available in Coyote Brown. 100% poly vs. spec's 70/30 cotton-poly — flag to customer." },
+    logo: {
+      type: "screen",
+      detail: "Front: emblem on left chest (3–4.5\" wide, 3–4\" below shoulder seam, 4–6\" from centerline). Back: \"CADRE\" above emblem, \"JUMPMASTER\" below emblem, centered, 12–15\"h × 10–15\"w, 4–6\" below collar. No white background on design."
+    }
+  },
+  {
+    li: "LI 2", name: "Short sleeve polo — Male", color: "Black",
+    qty: 110, sizes: ["10 S","30 M","40 L","30 XL"],
+    match: { label: "ST550 — Sport-Tek PosiCharge Competitor Polo (Men's)", conf: "high",
+             note: "PosiCharge, 3-button placket, dyed-to-match buttons, set-in sleeves. Very close match." },
+    logo: {
+      type: "screen",
+      detail: "Screen print emblem on left chest. Size: ~3 1/8\" × 3 1/8\"."
+    }
+  },
+  {
+    li: "LI 3", name: "Short sleeve polo — Female", color: "Black",
+    qty: 50, sizes: ["10 S","20 M","20 L"],
+    match: { label: "LST550 — Sport-Tek PosiCharge Competitor Polo (Ladies')", conf: "high",
+             note: "Women's cut, same PosiCharge tech. Strong match." },
+    logo: {
+      type: "screen",
+      detail: "Screen print emblem on left chest. Size: ~3 1/8\" × 3 1/8\"."
+    }
+  },
+  {
+    li: "LI 4", name: "Shorts", color: "Black",
+    qty: 120, sizes: ["10 S","40 M","40 L","30 XL"],
+    match: { label: "Sport-Tek PosiCharge shorts (check site for style #)", conf: "med",
+             note: "Search Sport-Tek brand page on FayaPromo for matching poly athletic short in black." },
+    logo: {
+      type: "screen",
+      detail: "Screen print on bottom left corner of left leg. Size: ~3 1/8\" × 3 1/8\"."
+    }
+  },
+  {
+    li: "LI 5", name: "Joggers", color: "Black",
+    qty: 100, sizes: ["10 S","30 M","40 L","20 XL"],
+    match: { label: "Sport-Tek Tricot Track Jogger or similar (check site)", conf: "med",
+             note: "Spec is 90/10 poly-spandex, elastic waist, drawcord, pockets. Verify style on site." },
+    logo: {
+      type: "screen",
+      detail: "Screen print on top left leg. Size: ~3 1/8\" × 3 1/8\"."
+    }
+  },
+  {
+    li: "LI 6", name: "Jacket (front zipper)", color: "Black",
+    qty: 100, sizes: ["10 S","30 M","40 L","20 XL"],
+    match: { label: "J317 — Port Authority Core Soft Shell Jacket", conf: "med",
+             note: "Water-resistant (not fully waterproof at 1000MM). Front zip, elastic cuffs. Flag rating delta." },
+    logo: {
+      type: "emb",
+      detail: "Embroidered on left chest."
+    }
+  },
+  {
+    li: "LI 7", name: "Rain jacket", color: "Black",
+    qty: 100, sizes: ["10 S","30 M","40 L","20 XL"],
+    match: { label: "Check jacket category on FayaPromo for waterproof rain jacket", conf: "low",
+             note: "Spec requires zip-off hood, waterproof, interior storm flap. Most specific item — may need alternate sourcing." },
+    logo: {
+      type: "emb",
+      detail: "Embroidered on left chest."
+    }
+  },
+  {
+    li: "LI 8", name: "Gym bag (duffle)", color: "Black",
+    qty: 100, sizes: ["One size"],
+    match: { label: "Travel Bags category on FayaPromo (confirm 14\"h × 21\"w × 12\"d / 3,500 cu)", conf: "med",
+             note: "Standard large black poly duffle with shoulder strap. Confirm dimensions match spec." },
+    logo: {
+      type: "emb",
+      detail: "Embroidered on non-zippered side between handles. Size: 6\" × 6\"."
+    }
+  },
+  {
+    li: "LI 9", name: "Beanie (hat)", color: "Black",
+    qty: 70, sizes: ["One size fits all"],
+    match: { label: "100% acrylic ribbed cuff beanie — check Headwear category", conf: "med",
+             note: "Standard ribbed Tompkin knit beanie, black. Could also quote Carhartt CT104597 as premium option." },
+    logo: {
+      type: "emb",
+      detail: "Embroidered crest centered on cuff. Use black background (remove grey background from logo)."
+    }
+  },
+  {
+    li: "LI 10", name: "Hat (5-panel trucker)", color: "Black",
+    qty: 20, sizes: ["One size"],
+    match: { label: "32-467 — OTTO CAP 5 Panel Mid Profile Mesh Back Trucker Hat", conf: "high",
+             note: "Direct match: 5-panel, mid-profile, non-toxic foam, mesh back, plastic snap closure. Confirm black available." },
+    logo: {
+      type: "emb",
+      detail: "Embroidered pipehawks only (in silver), on left bottom corner of hat."
+    }
+  },
+  {
+    li: "LI 11", name: "¼ Zip pullover", color: "Black",
+    qty: 100, sizes: ["10 S","30 M","40 L","20 XL"],
+    match: { label: "J343 — Port Authority Zephyr ¼-Zip Pullover (or Sport-Tek ¼-zip with PosiCharge)", conf: "med",
+             note: "Spec mentions PosiCharge — check Sport-Tek brand page for matching ¼-zip style in black." },
+    logo: {
+      type: "screen",
+      detail: "Screen print emblem on left chest. Size: ~3 1/8\" × 3 1/8\"."
+    }
+  },
+  {
+    li: "LI 12", name: "Product proofs", color: "—",
+    qty: null, sizes: [],
+    match: { label: "Service requirement — no product", conf: null,
+             note: null },
+    logo: {
+      type: "nologo",
+      detail: "All items must have completed proofs with sew-out examples within 5 business days of being awarded the contract."
+    }
+  }
+];
+
+const confMap = { high: "m-high", med: "m-med", low: "m-low" };
+const confLabel = { high: "Strong match", med: "Moderate match", low: "Weak match" };
+const logoTypeMap = { screen: "b-screen", emb: "b-emb", both: "b-both", nologo: "b-nologo" };
+const logoTypeLabel = { screen: "Screen print", emb: "Embroidery", both: "Screen + embroidery", nologo: "No logo" };
+
+function render() {
+  const container = document.getElementById("items");
+  items.forEach((it, i) => {
+    const div = document.createElement("div");
+    div.className = "item";
+
+    const badgeClass = logoTypeMap[it.logo.type];
+    const badgeLabel = logoTypeLabel[it.logo.type];
+    const confClass = it.match.conf ? confMap[it.match.conf] : "";
+    const confText = it.match.conf ? confLabel[it.match.conf] : "";
+
+    div.innerHTML = `
+      <div class="item-head" onclick="toggle(${i})">
+        <span class="li-num">${it.li}</span>
+        <div class="li-main">
+          <div class="li-name">${it.name}</div>
+          <div class="li-meta">
+            <span class="badge ${badgeClass}" style="font-size:10px;padding:2px 6px">${badgeLabel}</span>
+            ${it.match.conf ? `<span class="match-tag ${confClass}">${confText}</span>` : ""}
+            <span style="font-size:12px;color:var(--color-text-tertiary)">${it.color}</span>
+          </div>
+        </div>
+        <div class="li-right">
+          ${it.qty ? `<span class="qty-pill">Qty: ${it.qty}</span>` : ""}
+          <span class="chevron" id="chev-${i}">▼</span>
+        </div>
+      </div>
+      <div class="item-body" id="body-${i}">
+        <div class="row">
+          <div class="col">
+            <div class="col-label">FayaPromo match</div>
+            <div class="col-val">${it.match.label}</div>
+            ${it.match.note ? `<div class="note">${it.match.note}</div>` : ""}
+          </div>
+          ${it.sizes.length ? `<div class="col" style="max-width:200px">
+            <div class="col-label">Size breakdown</div>
+            <div class="sizes-grid">${it.sizes.map(s=>`<span class="size-chip">${s}</span>`).join("")}</div>
+          </div>` : ""}
+        </div>
+        <div class="logo-box">
+          <strong>Logo / customization:</strong> ${it.logo.detail}
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function toggle(i) {
+  const body = document.getElementById("body-" + i);
+  const chev = document.getElementById("chev-" + i);
+  body.classList.toggle("open");
+  chev.classList.toggle("open");
+}
+
+render();
+</script>
